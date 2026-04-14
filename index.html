@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MedVisa — Acceso al mercado colombiano de salud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,700;12..96,800&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <!-- ══════════════════════════════════════════
+       EMAILJS SDK  (gratis · 200 emails/mes)
+  ══════════════════════════════════════════ -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:       #07090f;
+  --bg2:      #0c0f18;
+  --teal:     #00D48B;
+  --teal-dim: rgba(0,212,139,.12);
+  --blue:     #1A6CF7;
+  --white:    #ffffff;
+  --muted:    rgba(255,255,255,.45);
+  --faint:    rgba(255,255,255,.06);
+  --border:   rgba(255,255,255,.08);
+  --r:        12px;
+  --r2:       20px;
+}
+html { scroll-behavior: smooth; }
+body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--white); overflow-x:hidden; cursor:none; }
+h1,h2,h3,h4,.logo-word { font-family:'Bricolage Grotesque',sans-serif; }
+a { text-decoration:none; color:inherit; }
+
+/* CURSOR */
+#cursor { position:fixed; width:10px; height:10px; background:var(--teal); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .2s,height .2s; mix-blend-mode:screen; }
+#cursor-ring { position:fixed; width:36px; height:36px; border:1.5px solid rgba(0,212,139,.4); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .3s,height .3s; }
+
+/* NOISE */
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.5; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:500; padding:20px 0; transition:background .4s,border-color .4s; border-bottom:1px solid transparent; }
+nav.filled { background:rgba(7,9,15,.88); backdrop-filter:blur(20px); border-color:var(--border); }
+.nav-wrap { max-width:1160px; margin:0 auto; padding:0 40px; display:flex; align-items:center; justify-content:space-between; }
+.logo { display:flex; align-items:center; gap:10px; }
+.logo-mark svg { width:34px; height:34px; }
+.logo-word { font-size:19px; font-weight:700; letter-spacing:-.3px; }
+.logo-word b { color:var(--teal); }
+.nav-links { display:flex; gap:40px; list-style:none; }
+.nav-links a { font-size:14px; font-weight:300; color:var(--muted); transition:color .2s; }
+.nav-links a:hover { color:var(--white); }
+.nav-btn { display:flex; align-items:center; gap:8px; padding:10px 22px; border-radius:100px; border:1px solid rgba(0,212,139,.35); font-size:13px; font-weight:500; color:var(--teal); font-family:'Outfit',sans-serif; cursor:none; transition:background .25s,border-color .25s; }
+.nav-btn:hover { background:var(--teal-dim); border-color:var(--teal); }
+.nav-right { display:flex; align-items:center; gap:12px; }
+.lang-btn { display:flex; align-items:center; gap:7px; padding:8px 14px; border-radius:100px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:'Outfit',sans-serif; font-size:13px; font-weight:400; cursor:none; transition:border-color .25s,color .25s,background .25s; }
+.lang-btn:hover { border-color:rgba(255,255,255,.25); color:var(--white); background:var(--faint); }
+.lang-btn .flag { font-size:16px; line-height:1; }
+.lang-fade { transition:opacity .3s ease; }
+.lang-fade.fading { opacity:0; }
+
+/* HERO */
+#hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden; padding:160px 40px 100px; }
+.orb { position:absolute; border-radius:50%; filter:blur(90px); pointer-events:none; animation:drift 16s ease-in-out infinite; }
+.orb1 { width:600px;height:600px; background:radial-gradient(circle,rgba(0,212,139,.18),transparent 70%); top:-100px;right:-80px; }
+.orb2 { width:500px;height:500px; background:radial-gradient(circle,rgba(26,108,247,.16),transparent 70%); bottom:-80px;left:-60px; animation-delay:-8s;animation-duration:20s; }
+.orb3 { width:280px;height:280px; background:radial-gradient(circle,rgba(0,212,139,.09),transparent 70%); top:50%;left:50%; animation-delay:-4s;animation-duration:12s; }
+@keyframes drift { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-40px) scale(1.05)} 66%{transform:translate(-20px,30px) scale(.97)} }
+.hero-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:80px 80px; mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%); }
+.hero-inner { position:relative; z-index:2; max-width:1160px; margin:0 auto; width:100%; }
+.hero-label { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:500; letter-spacing:.15em; text-transform:uppercase; color:var(--teal); margin-bottom:32px; opacity:0; animation:fadeUp .7s .2s forwards; }
+.hero-label::before { content:''; width:24px; height:1px; background:var(--teal); display:block; }
+.hero-h1 { font-size:clamp(48px,7vw,88px); font-weight:800; line-height:1.0; letter-spacing:-2.5px; margin-bottom:32px; opacity:0; animation:fadeUp .8s .35s forwards; }
+.teal-word { color:var(--teal); }
+.hero-sub { font-size:18px; font-weight:300; color:var(--muted); line-height:1.75; max-width:500px; margin-bottom:48px; opacity:0; animation:fadeUp .8s .5s forwards; }
+.hero-actions { display:flex; gap:16px; flex-wrap:wrap; opacity:0; animation:fadeUp .8s .65s forwards; }
+.btn-glow { display:inline-flex; align-items:center; gap:10px; padding:15px 32px; background:var(--teal); color:#07090f; border-radius:100px; font-size:15px; font-weight:600; font-family:'Outfit',sans-serif; cursor:none; border:none; transition:transform .25s,box-shadow .25s; }
+.btn-glow:hover { transform:translateY(-2px); box-shadow:0 8px 40px rgba(0,212,139,.4),0 0 0 6px rgba(0,212,139,.08); }
+.btn-ghost { display:inline-flex; align-items:center; gap:10px; padding:14px 32px; border:1px solid var(--border); color:var(--muted); border-radius:100px; font-size:15px; font-weight:400; font-family:'Outfit',sans-serif; cursor:none; transition:border-color .25s,color .25s,transform .25s; }
+.btn-ghost:hover { border-color:rgba(255,255,255,.25); color:var(--white); transform:translateY(-2px); }
+.hero-stats { display:flex; gap:0; margin-top:80px; padding-top:48px; border-top:1px solid var(--border); opacity:0; animation:fadeUp .8s .8s forwards; }
+.stat { flex:1; padding-right:40px; border-right:1px solid var(--border); margin-right:40px; }
+.stat:last-child { border-right:none; margin-right:0; padding-right:0; }
+.stat-n { font-family:'Bricolage Grotesque',sans-serif; font-size:38px; font-weight:700; line-height:1; margin-bottom:6px; }
+.stat-n .a { color:var(--teal); }
+.stat-l { font-size:12px; color:var(--muted); font-weight:300; letter-spacing:.04em; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+/* MARQUEE */
+.marquee-wrap { overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:rgba(255,255,255,.02); padding:16px 0; }
+.marquee-track { display:flex; animation:marquee 30s linear infinite; white-space:nowrap; }
+.marquee-item { display:inline-flex; align-items:center; gap:16px; padding:0 40px; font-size:12px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.marquee-dot { width:4px;height:4px;background:var(--teal);border-radius:50%;flex-shrink:0; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* SECTIONS */
+.s { padding:120px 40px; }
+.s-inner { max-width:1160px; margin:0 auto; }
+.eyebrow { font-size:11px; font-weight:500; letter-spacing:.15em; text-transform:uppercase; color:var(--teal); margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+.eyebrow::before { content:''; width:20px; height:1px; background:var(--teal); }
+.s-title { font-size:clamp(32px,4vw,54px); font-weight:700; letter-spacing:-1.2px; line-height:1.1; margin-bottom:20px; }
+.s-sub { font-size:17px; font-weight:300; color:var(--muted); line-height:1.75; max-width:480px; }
+
+/* REVEAL */
+.reveal { opacity:0; transform:translateY(40px); transition:opacity .7s ease,transform .7s ease; }
+.reveal.up { opacity:1; transform:none; }
+.d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s} .d4{transition-delay:.4s}
+
+/* PROBLEMA */
+#problema { background:var(--bg2); }
+.problema-row { display:grid; grid-template-columns:80px 1fr 1fr; align-items:center; padding:32px 20px; border-bottom:1px solid var(--border); gap:40px; transition:background .3s; border-radius:var(--r); cursor:default; }
+.problema-row:hover { background:var(--faint); }
+.problema-row:first-child { border-top:1px solid var(--border); }
+.p-num { font-size:13px; font-weight:500; color:var(--teal); letter-spacing:.08em; }
+.p-title { font-family:'Bricolage Grotesque',sans-serif; font-size:20px; font-weight:600; }
+.p-desc { font-size:14px; font-weight:300; color:var(--muted); line-height:1.65; }
+
+/* SERVICIOS */
+#servicios { background:var(--bg); }
+.servicios-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:64px; }
+.srv-card { border-radius:var(--r2); padding:48px; position:relative; overflow:hidden; transition:transform .35s ease,box-shadow .35s ease; cursor:default; }
+.srv-card:hover { transform:translateY(-6px); }
+.srv-card.a { background:linear-gradient(135deg,#0a1628,#0d2040); border:1px solid rgba(26,108,247,.25); }
+.srv-card.b { background:linear-gradient(135deg,#071a12,#0a2218); border:1px solid rgba(0,212,139,.2); }
+.srv-card.a:hover { box-shadow:0 24px 60px rgba(26,108,247,.2); }
+.srv-card.b:hover { box-shadow:0 24px 60px rgba(0,212,139,.15); }
+.srv-card::before { content:''; position:absolute; width:300px; height:300px; border-radius:50%; filter:blur(80px); top:-60px; right:-60px; opacity:0; transition:opacity .4s; }
+.srv-card:hover::before { opacity:1; }
+.srv-card.a::before { background:rgba(26,108,247,.25); }
+.srv-card.b::before { background:rgba(0,212,139,.2); }
+.srv-badge { display:inline-flex; padding:5px 14px; border-radius:100px; font-size:11px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; margin-bottom:28px; }
+.srv-card.a .srv-badge { background:rgba(26,108,247,.2); color:#6aabff; }
+.srv-card.b .srv-badge { background:rgba(0,212,139,.15); color:var(--teal); }
+.srv-title { font-size:26px; font-weight:700; margin-bottom:12px; letter-spacing:-.4px; }
+.srv-desc { font-size:15px; font-weight:300; color:var(--muted); line-height:1.7; margin-bottom:36px; }
+.srv-list { list-style:none; display:flex; flex-direction:column; gap:11px; }
+.srv-list li { display:flex; align-items:flex-start; gap:12px; font-size:14px; font-weight:300; color:rgba(255,255,255,.75); }
+.srv-check { width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700; }
+.srv-card.a .srv-check { background:rgba(26,108,247,.25); color:#6aabff; }
+.srv-card.b .srv-check { background:rgba(0,212,139,.2); color:var(--teal); }
+
+/* PROCESO */
+#proceso { background:var(--bg2); }
+.ps { display:grid; grid-template-columns:120px 1fr; gap:0; padding:40px 0; border-bottom:1px solid var(--border); }
+.ps:first-child { border-top:1px solid var(--border); }
+.ps-num { font-family:'Bricolage Grotesque',sans-serif; font-size:56px; font-weight:700; line-height:1; background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; transition:all .4s; }
+.ps:hover .ps-num { background:linear-gradient(135deg,var(--teal),var(--blue)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.ps-right { padding-left:40px; border-left:1px solid var(--border); }
+.ps-title { font-size:22px; font-weight:600; margin-bottom:10px; letter-spacing:-.3px; }
+.ps-text { font-size:15px; font-weight:300; color:var(--muted); line-height:1.7; max-width:560px; }
+
+/* VENTAJAS */
+#ventajas { background:var(--bg); }
+.why-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--r2); overflow:hidden; margin-top:64px; }
+.why-cell { background:var(--bg); padding:44px 36px; transition:background .3s; cursor:default; }
+.why-cell:hover { background:var(--faint); }
+.why-icon { font-size:28px; margin-bottom:20px; display:block; }
+.why-title { font-size:17px; font-weight:600; margin-bottom:10px; letter-spacing:-.2px; }
+.why-text { font-size:14px; font-weight:300; color:var(--muted); line-height:1.65; }
+
+/* CONTACTO */
+#contacto { background:var(--bg2); position:relative; overflow:hidden; }
+.contact-wrap { display:grid; grid-template-columns:1fr 1.15fr; gap:80px; align-items:start; position:relative; z-index:2; }
+.c-info .s-sub { margin-bottom:40px; }
+.c-detail { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; }
+.c-dot { width:6px;height:6px;background:var(--teal);border-radius:50%;flex-shrink:0;margin-top:6px; }
+.c-detail-text { font-size:14px; font-weight:300; color:var(--muted); }
+.c-form { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r2); padding:44px; backdrop-filter:blur(10px); }
+.c-form-title { font-size:22px; font-weight:600; margin-bottom:32px; letter-spacing:-.3px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.form-row.full { grid-template-columns:1fr; }
+.fg { display:flex; flex-direction:column; gap:7px; }
+.fg label { font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.4); }
+.fg input,.fg select,.fg textarea { background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:var(--r); padding:13px 16px; color:var(--white); font-family:'Outfit',sans-serif; font-size:14px; font-weight:300; outline:none; transition:border-color .2s,background .2s,box-shadow .2s; width:100%; }
+.fg input::placeholder,.fg textarea::placeholder { color:rgba(255,255,255,.2); }
+.fg input:focus,.fg select:focus,.fg textarea:focus { border-color:rgba(0,212,139,.45); background:rgba(0,212,139,.04); box-shadow:0 0 0 3px rgba(0,212,139,.08); }
+.fg select { cursor:none; } .fg select option { background:#1a1f2e; }
+.fg textarea { resize:vertical; min-height:110px; }
+.form-footer { margin-top:24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.form-note { font-size:12px; color:rgba(255,255,255,.25); }
+
+/* FORM STATES */
+.form-ok { display:none; margin-top:16px; padding:14px 18px; background:rgba(0,212,139,.1); border:1px solid rgba(0,212,139,.25); border-radius:var(--r); font-size:14px; color:var(--teal); align-items:center; gap:10px; }
+.form-err { display:none; margin-top:16px; padding:14px 18px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); border-radius:var(--r); font-size:14px; color:#f87171; align-items:center; gap:10px; }
+
+/* SPINNER en botón */
+.btn-glow.loading { opacity:.7; pointer-events:none; }
+.btn-glow.loading::after { content:''; width:14px; height:14px; border:2px solid rgba(0,0,0,.3); border-top-color:#000; border-radius:50%; animation:spin .7s linear infinite; margin-left:4px; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* FOOTER */
+footer { background:var(--bg); border-top:1px solid var(--border); padding:44px 40px; }
+.footer-wrap { max-width:1160px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px; }
+.footer-copy { font-size:12px; color:rgba(255,255,255,.25); }
+.footer-links { display:flex; gap:32px; }
+.footer-links a { font-size:12px; color:rgba(255,255,255,.3); transition:color .2s; }
+.footer-links a:hover { color:rgba(255,255,255,.7); }
+
+/* RESPONSIVE */
+@media(max-width:960px){ #cursor,#cursor-ring{display:none} body{cursor:auto} .nav-links{display:none} .servicios-grid{grid-template-columns:1fr} .why-grid{grid-template-columns:1fr 1fr} .contact-wrap{grid-template-columns:1fr;gap:48px} .form-row{grid-template-columns:1fr} .problema-row{grid-template-columns:60px 1fr} .p-desc{display:none} }
+@media(max-width:600px){ .s{padding:80px 24px} #hero{padding:140px 24px 80px} .nav-wrap{padding:0 24px} .hero-stats{flex-direction:column;gap:24px} .stat{border-right:none;border-bottom:1px solid var(--border);padding-bottom:24px;margin:0;padding-right:0} .stat:last-child{border-bottom:none} .why-grid{grid-template-columns:1fr} .c-form{padding:28px 20px} .ps{grid-template-columns:1fr} .ps-right{border-left:none;padding-left:0} }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-wrap">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+          <path d="M8 17h4.5l2.5-6 3 12 2.5-9 2 3H26" stroke="#00D48B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-word">Med<b>Visa</b></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#problema" data-i18n="nav.problema">Contexto</a></li>
+      <li><a href="#servicios" data-i18n="nav.servicios">Servicios</a></li>
+      <li><a href="#proceso" data-i18n="nav.proceso">Proceso</a></li>
+      <li><a href="#ventajas" data-i18n="nav.ventajas">Ventajas</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">
+        <span class="flag" id="lang-flag">🇺🇸</span>
+        <span id="lang-label">EN</span>
+      </button>
+      <a href="#contacto" class="nav-btn" data-i18n="nav.cta">Contactar →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-label" data-i18n="hero.label">Importador habilitado · Colombia · INVIMA</div>
+    <h1 class="hero-h1" data-i18n-html="hero.h1">Tu producto.<br/><span class="teal-word">Nuestro paraguas</span><br/>regulatorio.</h1>
+    <p class="hero-sub" data-i18n="hero.sub">MedVisa opera como importador habilitado por cuenta de terceros. Ponemos nuestro CCAA, experiencia y red logística a tu disposición para que ingreses al mercado colombiano de salud sin construir la infraestructura desde cero.</p>
+    <div class="hero-actions">
+      <a href="#contacto" class="btn-glow" data-i18n="hero.cta1">Solicitar asesoría ↗</a>
+      <a href="#servicios" class="btn-ghost" data-i18n="hero.cta2">Ver servicios</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">CCAA<span class="a"> ✓</span></div><div class="stat-l" data-i18n="hero.stat1">Certificado INVIMA activo</div></div>
+      <div class="stat"><div class="stat-n">10<span class="a">%</span></div><div class="stat-l" data-i18n="hero.stat2">Fee sobre valor CIF</div></div>
+      <div class="stat"><div class="stat-n">2<span class="a"> mod.</span></div><div class="stat-l" data-i18n="hero.stat3">Modalidades de servicio</div></div>
+      <div class="stat"><div class="stat-n">48<span class="a">h</span></div><div class="stat-l" data-i18n="hero.stat4">Tiempo de respuesta</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span>Dispositivos médicos</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>INVIMA habilitado</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Importación por cuenta de terceros</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Gestión DIAN</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Registro sanitario</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Fabricantes extranjeros</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Director técnico habilitado</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Colombia · Expansión regional</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Dispositivos médicos</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>INVIMA habilitado</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Importación por cuenta de terceros</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Gestión DIAN</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Registro sanitario</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Fabricantes extranjeros</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Director técnico habilitado</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Colombia · Expansión regional</span>
+  </div>
+</div>
+
+<!-- PROBLEMA -->
+<section id="problema" class="s">
+  <div class="s-inner">
+    <div class="reveal">
+      <div class="eyebrow lang-fade" data-i18n="prob.eyebrow">El desafío</div>
+      <h2 class="s-title lang-fade" data-i18n-html="prob.title">Ingresar al mercado<br/>colombiano de salud<br/>no es sencillo</h2>
+    </div>
+    <div style="margin-top:56px">
+      <div class="problema-row reveal d1"><div class="p-num lang-fade" data-i18n="prob.n1">01</div><div class="p-title lang-fade" data-i18n="prob.t1">CCAA difícil de obtener</div><div class="p-desc lang-fade" data-i18n="prob.d1">El Certificado de Capacidad del INVIMA requiere infraestructura, director técnico y meses de trámite antes de mover el primer producto.</div></div>
+      <div class="problema-row reveal d2"><div class="p-num lang-fade" data-i18n="prob.n2">02</div><div class="p-title lang-fade" data-i18n="prob.t2">Trámites que consumen tiempo</div><div class="p-desc lang-fade" data-i18n="prob.d2">Declaraciones DIAN, vistos buenos INVIMA, registros sanitarios. Sin experiencia, cada importación se vuelve un proyecto paralelo costoso.</div></div>
+      <div class="problema-row reveal d3"><div class="p-num lang-fade" data-i18n="prob.n3">03</div><div class="p-title lang-fade" data-i18n="prob.t3">Alto costo de entrada</div><div class="p-desc lang-fade" data-i18n="prob.d3">Construir infraestructura regulatoria propia implica inversión significativa antes de vender un solo producto en Colombia.</div></div>
+      <div class="problema-row reveal d4"><div class="p-num lang-fade" data-i18n="prob.n4">04</div><div class="p-title lang-fade" data-i18n="prob.t4">Fabricantes sin representación local</div><div class="p-desc lang-fade" data-i18n="prob.d4">Muchos fabricantes extranjeros no cuentan con representante local habilitado para gestionar su entrada al mercado colombiano.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios" class="s">
+  <div class="s-inner">
+    <div class="reveal">
+      <div class="eyebrow lang-fade" data-i18n="srv.eyebrow">Nuestros servicios</div>
+      <h2 class="s-title lang-fade" data-i18n-html="srv.title">Dos modalidades,<br/>un mismo resultado</h2>
+      <p class="s-sub lang-fade" data-i18n="srv.sub">Adaptamos el modelo al tipo de cliente y operación. Ambas incluyen acompañamiento completo desde la primera consulta.</p>
+    </div>
+    <div class="servicios-grid">
+      <div class="srv-card a reveal d1">
+        <div class="srv-badge lang-fade" data-i18n="srv.a.badge">Modalidad A</div>
+        <h3 class="srv-title lang-fade" data-i18n-html="srv.a.title">MedVisa como<br/>importador titular</h3>
+        <p class="srv-desc lang-fade" data-i18n="srv.a.desc">Aparecemos en el papel como el importador. El cliente no necesita CCAA ni registro sanitario propio.</p>
+        <ul class="srv-list">
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.a.i1">Visto bueno INVIMA</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.a.i2">Declaración ante la DIAN</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.a.i3">Almacenamiento de tránsito</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.a.i4">Entrega al cliente final</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.a.i5">Contrato de responsabilidad sanitaria</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.a.i6">Fee: % sobre valor CIF del embarque</span></li>
+        </ul>
+      </div>
+      <div class="srv-card b reveal d2">
+        <div class="srv-badge lang-fade" data-i18n="srv.b.badge">Modalidad B</div>
+        <h3 class="srv-title lang-fade" data-i18n-html="srv.b.title">Acompañamiento para<br/>habilitación propia</h3>
+        <p class="srv-desc lang-fade" data-i18n="srv.b.desc">Apoyamos al cliente para que obtenga su propia habilitación. MedVisa como facilitador regulatorio.</p>
+        <ul class="srv-list">
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.b.i1">Asesoría en obtención de CCAA</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.b.i2">Gestión de registros sanitarios</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.b.i3">Acompañamiento ante el INVIMA</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.b.i4">Coordinación con agencia de aduanas</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.b.i5">Capacitación al equipo del cliente</span></li>
+          <li><span class="srv-check">✓</span><span class="lang-fade" data-i18n="srv.b.i6">Tarifa por gestión y asesoría</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section id="proceso" class="s">
+  <div class="s-inner">
+    <div class="reveal">
+      <div class="eyebrow lang-fade" data-i18n="proc.eyebrow">Cómo funciona</div>
+      <h2 class="s-title lang-fade" data-i18n-html="proc.title">Del primer contacto<br/>a tu producto en Colombia</h2>
+    </div>
+    <div style="margin-top:72px">
+      <div class="ps reveal d1"><div><span class="ps-num">01</span></div><div class="ps-right"><h3 class="ps-title lang-fade" data-i18n="proc.t1">Consulta inicial</h3><p class="ps-text lang-fade" data-i18n="proc.d1">Evaluamos el producto, origen, volumen estimado y la modalidad más conveniente. Sin compromisos.</p></div></div>
+      <div class="ps reveal d2"><div><span class="ps-num">02</span></div><div class="ps-right"><h3 class="ps-title lang-fade" data-i18n="proc.t2">Propuesta y contrato</h3><p class="ps-text lang-fade" data-i18n="proc.d2">Definimos tarifas, alcance y firmamos el acuerdo. El contrato deslinda responsabilidades sanitarias con claridad.</p></div></div>
+      <div class="ps reveal d3"><div><span class="ps-num">03</span></div><div class="ps-right"><h3 class="ps-title lang-fade" data-i18n="proc.t3">Gestión regulatoria</h3><p class="ps-text lang-fade" data-i18n="proc.d3">Tramitamos vistos buenos y declaraciones. Coordinamos con nuestra agencia de aduanas aliada. Cliente informado en cada etapa.</p></div></div>
+      <div class="ps reveal d4"><div><span class="ps-num">04</span></div><div class="ps-right"><h3 class="ps-title lang-fade" data-i18n="proc.t4">Entrega y cierre</h3><p class="ps-text lang-fade" data-i18n="proc.d4">El producto llega al cliente con toda la documentación en regla. Liquidamos el fee y archivamos la operación completa.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- VENTAJAS -->
+<section id="ventajas" class="s">
+  <div class="s-inner">
+    <div class="reveal">
+      <div class="eyebrow lang-fade" data-i18n="why.eyebrow">Por qué MedVisa</div>
+      <h2 class="s-title lang-fade" data-i18n-html="why.title">Experiencia real,<br/>no consultoría de libro</h2>
+      <p class="s-sub lang-fade" data-i18n="why.sub">Somos importadores activos de dispositivos médicos. El proceso que ofrecemos es el mismo que aplicamos internamente.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-cell reveal d1"><span class="why-icon">🏛️</span><h3 class="why-title lang-fade" data-i18n="why.t1">CCAA activo y vigente</h3><p class="why-text lang-fade" data-i18n="why.d1">Certificado de Capacidad expedido por el INVIMA. No subcontratamos la habilitación — es nuestra.</p></div>
+      <div class="why-cell reveal d2"><span class="why-icon">📦</span><h3 class="why-title lang-fade" data-i18n="why.t2">Operación real</h3><p class="why-text lang-fade" data-i18n="why.d2">Importamos nuestros propios productos regularmente. Conocemos el proceso desde adentro, no desde un libro.</p></div>
+      <div class="why-cell reveal d3"><span class="why-icon">🤝</span><h3 class="why-title lang-fade" data-i18n="why.t3">Red logística establecida</h3><p class="why-text lang-fade" data-i18n="why.d3">Agencias de aduanas, director técnico y transportistas certificados para productos de salud ya en operación.</p></div>
+      <div class="why-cell reveal d1"><span class="why-icon">⚡</span><h3 class="why-title lang-fade" data-i18n="why.t4">Atención directa</h3><p class="why-text lang-fade" data-i18n="why.d4">No somos un operador de gran volumen. Un interlocutor fijo y respuesta ágil en cada operación.</p></div>
+      <div class="why-cell reveal d2"><span class="why-icon">📋</span><h3 class="why-title lang-fade" data-i18n="why.t5">Contratos claros</h3><p class="why-text lang-fade" data-i18n="why.d5">Responsabilidades, tarifas y alcance definidos en cada operación. Sin letra pequeña.</p></div>
+      <div class="why-cell reveal d3"><span class="why-icon">🌎</span><h3 class="why-title lang-fade" data-i18n="why.t6">Visión regional</h3><p class="why-text lang-fade" data-i18n="why.d6">El modelo está pensado para escalar a Perú, Ecuador y México. Ser cliente hoy es prepararse para esa red.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="s">
+  <div class="orb orb1" style="opacity:.3;top:-50px;right:0"></div>
+  <div class="s-inner">
+    <div class="contact-wrap">
+      <div class="c-info reveal">
+        <div class="eyebrow lang-fade" data-i18n="contact.eyebrow">Contacto</div>
+        <h2 class="s-title lang-fade" data-i18n="contact.title">¿Tienes un producto que importar?</h2>
+        <p class="s-sub lang-fade" data-i18n="contact.sub">Cuéntanos sobre tu producto, origen y volumen. Respondemos en menos de 48 horas con una propuesta preliminar.</p>
+        <div style="margin-top:40px">
+          <div class="c-detail"><span class="c-dot"></span><span class="c-detail-text lang-fade" data-i18n="contact.d1">Dispositivos médicos e insumos de salud</span></div>
+          <div class="c-detail"><span class="c-dot"></span><span class="c-detail-text lang-fade" data-i18n="contact.d2">Fabricantes extranjeros sin representación local</span></div>
+          <div class="c-detail"><span class="c-dot"></span><span class="c-detail-text lang-fade" data-i18n="contact.d3">Distribuidores colombianos sin CCAA propio</span></div>
+          <div class="c-detail"><span class="c-dot"></span><span class="c-detail-text lang-fade" data-i18n="contact.d4">Colombia · Con miras a expansión regional</span></div>
+        </div>
+      </div>
+
+      <div class="c-form reveal d2">
+        <div class="c-form-title lang-fade" data-i18n="contact.form.title">Solicitud de información</div>
+        <div class="form-row">
+          <div class="fg"><label class="lang-fade" data-i18n="contact.l.nombre">Nombre completo *</label><input type="text" id="f-nombre" data-i18n-ph="contact.p.nombre" placeholder="Carlos Pérez"/></div>
+          <div class="fg"><label class="lang-fade" data-i18n="contact.l.empresa">Empresa</label><input type="text" id="f-empresa" data-i18n-ph="contact.p.empresa" placeholder="MedTech SAS"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label class="lang-fade" data-i18n="contact.l.email">Correo electrónico *</label><input type="email" id="f-email" data-i18n-ph="contact.p.email" placeholder="correo@empresa.com"/></div>
+          <div class="fg"><label class="lang-fade" data-i18n="contact.l.tel">WhatsApp / Teléfono</label><input type="tel" id="f-tel" data-i18n-ph="contact.p.tel" placeholder="+57 300 000 0000"/></div>
+        </div>
+        <div class="form-row full">
+          <div class="fg"><label class="lang-fade" data-i18n="contact.l.mod">Modalidad de interés</label>
+            <select id="f-mod">
+              <option value="">Selecciona una opción</option>
+              <option>Modalidad A — MedVisa como importador titular</option>
+              <option>Modalidad B — Acompañamiento para habilitación propia</option>
+              <option>No estoy seguro, necesito orientación</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="fg"><label class="lang-fade" data-i18n="contact.l.msg">Cuéntanos sobre tu producto *</label><textarea id="f-msg" data-i18n-ph="contact.p.msg" placeholder="Tipo de producto, país de origen, volumen estimado, necesidades específicas..."></textarea></div>
+        </div>
+        <div class="form-footer">
+          <button class="btn-glow lang-fade" id="submit-btn" onclick="enviar()" style="padding:12px 28px;font-size:14px;" data-i18n="contact.submit">Enviar solicitud →</button>
+          <span class="form-note lang-fade" data-i18n="contact.note">Respondemos en &lt;48 h hábiles</span>
+        </div>
+        <div class="form-ok" id="form-ok" data-i18n="contact.ok">✅  ¡Solicitud enviada! Revisa tu bandeja y te contactaremos pronto.</div>
+        <div class="form-err" id="form-err" data-i18n="contact.err">⚠️  Hubo un error al enviar. Por favor inténtalo de nuevo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-wrap">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="1" width="32" height="32" rx="8" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+          <path d="M8 17h4.5l2.5-6 3 12 2.5-9 2 3H26" stroke="#00D48B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-word">Med<b>Visa</b></span>
+    </div>
+    <div class="footer-copy">© 2025 MedVisa · Importador habilitado por cuenta de terceros · Colombia</div>
+    <div class="footer-links">
+      <a href="#servicios">Servicios</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT — CURSOR + REVEAL + FORMULARIO FUNCIONAL
+     
+     CONFIGURACIÓN REQUERIDA (ver guía abajo):
+     1. EMAILJS_PUBLIC_KEY    → tu Public Key de EmailJS
+     2. EMAILJS_SERVICE_ID    → ID del servicio de correo
+     3. EMAILJS_TEMPLATE_ID   → ID del template de email
+     4. SHEETS_WEBHOOK_URL    → URL del Apps Script de Google Sheets
+════════════════════════════════════════════════════════════ -->
+<script>
+
+/* ─── TRADUCCIONES ─────────────────────────────────────────
+   Agrega o edita textos aquí para cada idioma
+──────────────────────────────────────────────────────────── */
+const TRANSLATIONS = {
+  es: {
+    'nav.problema':  'Contexto',
+    'nav.servicios': 'Servicios',
+    'nav.proceso':   'Proceso',
+    'nav.ventajas':  'Ventajas',
+    'nav.cta':       'Contactar →',
+
+    'hero.label': 'Importador habilitado · Colombia · INVIMA',
+    'hero.h1':    'Tu producto.<br/><span class="teal-word">Nuestro paraguas</span><br/>regulatorio.',
+    'hero.sub':   'MedVisa opera como importador habilitado por cuenta de terceros. Ponemos nuestro CCAA, experiencia y red logística a tu disposición para que ingreses al mercado colombiano de salud sin construir la infraestructura desde cero.',
+    'hero.cta1':  'Solicitar asesoría ↗',
+    'hero.cta2':  'Ver servicios',
+    'hero.stat1': 'Certificado INVIMA activo',
+    'hero.stat2': 'Fee sobre valor CIF',
+    'hero.stat3': 'Modalidades de servicio',
+    'hero.stat4': 'Tiempo de respuesta',
+
+    'prob.eyebrow': 'El desafío',
+    'prob.title':   'Ingresar al mercado<br/>colombiano de salud<br/>no es sencillo',
+    'prob.n1': '01', 'prob.t1': 'CCAA difícil de obtener',       'prob.d1': 'El Certificado de Capacidad del INVIMA requiere infraestructura, director técnico y meses de trámite antes de mover el primer producto.',
+    'prob.n2': '02', 'prob.t2': 'Trámites que consumen tiempo',  'prob.d2': 'Declaraciones DIAN, vistos buenos INVIMA, registros sanitarios. Sin experiencia, cada importación se vuelve un proyecto paralelo costoso.',
+    'prob.n3': '03', 'prob.t3': 'Alto costo de entrada',         'prob.d3': 'Construir infraestructura regulatoria propia implica inversión significativa antes de vender un solo producto en Colombia.',
+    'prob.n4': '04', 'prob.t4': 'Fabricantes sin representación local', 'prob.d4': 'Muchos fabricantes extranjeros no cuentan con representante local habilitado para gestionar su entrada al mercado colombiano.',
+
+    'srv.eyebrow': 'Nuestros servicios',
+    'srv.title':   'Dos modalidades,<br/>un mismo resultado',
+    'srv.sub':     'Adaptamos el modelo al tipo de cliente y operación. Ambas incluyen acompañamiento completo desde la primera consulta.',
+    'srv.a.badge': 'Modalidad A',
+    'srv.a.title': 'MedVisa como<br/>importador titular',
+    'srv.a.desc':  'Aparecemos en el papel como el importador. El cliente no necesita CCAA ni registro sanitario propio.',
+    'srv.a.i1':'Visto bueno INVIMA','srv.a.i2':'Declaración ante la DIAN','srv.a.i3':'Almacenamiento de tránsito','srv.a.i4':'Entrega al cliente final','srv.a.i5':'Contrato de responsabilidad sanitaria','srv.a.i6':'Fee: % sobre valor CIF del embarque',
+    'srv.b.badge': 'Modalidad B',
+    'srv.b.title': 'Acompañamiento para<br/>habilitación propia',
+    'srv.b.desc':  'Apoyamos al cliente para que obtenga su propia habilitación. MedVisa como facilitador regulatorio.',
+    'srv.b.i1':'Asesoría en obtención de CCAA','srv.b.i2':'Gestión de registros sanitarios','srv.b.i3':'Acompañamiento ante el INVIMA','srv.b.i4':'Coordinación con agencia de aduanas','srv.b.i5':'Capacitación al equipo del cliente','srv.b.i6':'Tarifa por gestión y asesoría',
+
+    'proc.eyebrow': 'Cómo funciona',
+    'proc.title':   'Del primer contacto<br/>a tu producto en Colombia',
+    'proc.t1':'Consulta inicial',       'proc.d1':'Evaluamos el producto, origen, volumen estimado y la modalidad más conveniente. Sin compromisos.',
+    'proc.t2':'Propuesta y contrato',   'proc.d2':'Definimos tarifas, alcance y firmamos el acuerdo. El contrato deslinda responsabilidades sanitarias con claridad.',
+    'proc.t3':'Gestión regulatoria',    'proc.d3':'Tramitamos vistos buenos y declaraciones. Coordinamos con nuestra agencia de aduanas aliada. Cliente informado en cada etapa.',
+    'proc.t4':'Entrega y cierre',       'proc.d4':'El producto llega al cliente con toda la documentación en regla. Liquidamos el fee y archivamos la operación completa.',
+
+    'why.eyebrow': 'Por qué MedVisa',
+    'why.title':   'Experiencia real,<br/>no consultoría de libro',
+    'why.sub':     'Somos importadores activos de dispositivos médicos. El proceso que ofrecemos es el mismo que aplicamos internamente.',
+    'why.t1':'CCAA activo y vigente',      'why.d1':'Certificado de Capacidad expedido por el INVIMA. No subcontratamos la habilitación — es nuestra.',
+    'why.t2':'Operación real',             'why.d2':'Importamos nuestros propios productos regularmente. Conocemos el proceso desde adentro, no desde un libro.',
+    'why.t3':'Red logística establecida',  'why.d3':'Agencias de aduanas, director técnico y transportistas certificados para productos de salud ya en operación.',
+    'why.t4':'Atención directa',           'why.d4':'No somos un operador de gran volumen. Un interlocutor fijo y respuesta ágil en cada operación.',
+    'why.t5':'Contratos claros',           'why.d5':'Responsabilidades, tarifas y alcance definidos en cada operación. Sin letra pequeña.',
+    'why.t6':'Visión regional',            'why.d6':'El modelo está pensado para escalar a Perú, Ecuador y México. Ser cliente hoy es prepararse para esa red.',
+
+    'contact.eyebrow': 'Contacto',
+    'contact.title':   '¿Tienes un producto que importar?',
+    'contact.sub':     'Cuéntanos sobre tu producto, origen y volumen. Respondemos en menos de 48 horas con una propuesta preliminar.',
+    'contact.d1': 'Dispositivos médicos e insumos de salud',
+    'contact.d2': 'Fabricantes extranjeros sin representación local',
+    'contact.d3': 'Distribuidores colombianos sin CCAA propio',
+    'contact.d4': 'Colombia · Con miras a expansión regional',
+    'contact.form.title':  'Solicitud de información',
+    'contact.l.nombre':    'Nombre completo *',
+    'contact.l.empresa':   'Empresa',
+    'contact.l.email':     'Correo electrónico *',
+    'contact.l.tel':       'WhatsApp / Teléfono',
+    'contact.l.mod':       'Modalidad de interés',
+    'contact.l.msg':       'Cuéntanos sobre tu producto *',
+    'contact.p.nombre':    'Carlos Pérez',
+    'contact.p.empresa':   'MedTech SAS',
+    'contact.p.email':     'correo@empresa.com',
+    'contact.p.tel':       '+57 300 000 0000',
+    'contact.opt0':        'Selecciona una opción',
+    'contact.opt1':        'Modalidad A — MedVisa como importador titular',
+    'contact.opt2':        'Modalidad B — Acompañamiento para habilitación propia',
+    'contact.opt3':        'No estoy seguro, necesito orientación',
+    'contact.p.msg':       'Tipo de producto, país de origen, volumen estimado, necesidades específicas...',
+    'contact.submit':      'Enviar solicitud →',
+    'contact.note':        'Respondemos en <48 h hábiles',
+    'contact.ok':          '✅  ¡Solicitud enviada! Revisa tu bandeja y te contactaremos pronto.',
+    'contact.err':         '⚠️  Hubo un error al enviar. Por favor inténtalo de nuevo.',
+
+    'footer.copy': '© 2025 MedVisa · Importador habilitado por cuenta de terceros · Colombia',
+    'footer.l1':'Servicios','footer.l2':'Proceso','footer.l3':'Contacto',
+    'title': 'MedVisa — Acceso al mercado colombiano de salud',
+  },
+  en: {
+    'nav.problema':  'Context',
+    'nav.servicios': 'Services',
+    'nav.proceso':   'Process',
+    'nav.ventajas':  'Why Us',
+    'nav.cta':       'Contact →',
+
+    'hero.label': 'Licensed importer · Colombia · INVIMA',
+    'hero.h1':    'Your product.<br/><span class="teal-word">Our regulatory</span><br/>umbrella.',
+    'hero.sub':   'MedVisa operates as a licensed importer on behalf of third parties. We put our CCAA certification, expertise, and logistics network at your disposal so you can enter the Colombian healthcare market without building the regulatory infrastructure from scratch.',
+    'hero.cta1':  'Request advisory ↗',
+    'hero.cta2':  'Our services',
+    'hero.stat1': 'Active INVIMA certificate',
+    'hero.stat2': 'Fee on CIF value',
+    'hero.stat3': 'Service modalities',
+    'hero.stat4': 'Response time',
+
+    'prob.eyebrow': 'The challenge',
+    'prob.title':   'Entering the Colombian<br/>healthcare market<br/>is not easy',
+    'prob.n1': '01', 'prob.t1': 'CCAA certificate is hard to obtain',  'prob.d1': 'The INVIMA Storage & Conditioning Certificate requires infrastructure, a qualified technical director, and months of processing before moving a single product.',
+    'prob.n2': '02', 'prob.t2': 'Time-consuming procedures',           'prob.d2': 'DIAN declarations, INVIMA approvals, health registrations. Without experience, each import becomes a costly parallel project.',
+    'prob.n3': '03', 'prob.t3': 'High entry costs',                    'prob.d3': 'Building your own regulatory infrastructure requires significant investment before selling a single product in Colombia.',
+    'prob.n4': '04', 'prob.t4': 'Foreign manufacturers without local representation', 'prob.d4': 'Many foreign manufacturers with quality products lack a local licensed representative to manage their entry into the Colombian market.',
+
+    'srv.eyebrow': 'Our services',
+    'srv.title':   'Two modalities,<br/>one outcome',
+    'srv.sub':     'We adapt the model to each client type and operation. Both include full support from the first consultation.',
+    'srv.a.badge': 'Modality A',
+    'srv.a.title': 'MedVisa as<br/>licensed importer',
+    'srv.a.desc':  'We appear on paper as the importer. The client does not need a CCAA certificate or their own health registration.',
+    'srv.a.i1':'INVIMA approval','srv.a.i2':'DIAN customs declaration','srv.a.i3':'Transit storage','srv.a.i4':'Delivery to end client','srv.a.i5':'Sanitary liability contract','srv.a.i6':'Fee: % on CIF shipment value',
+    'srv.b.badge': 'Modality B',
+    'srv.b.title': 'Support for<br/>own certification',
+    'srv.b.desc':  'We support the client in obtaining their own license. MedVisa acts as a regulatory facilitator throughout the process.',
+    'srv.b.i1':'Advisory on CCAA certification','srv.b.i2':'Health registration management','srv.b.i3':'INVIMA process support','srv.b.i4':'Customs agency coordination','srv.b.i5':'Client team training','srv.b.i6':'Fee for management & advisory',
+
+    'proc.eyebrow': 'How it works',
+    'proc.title':   'From first contact<br/>to your product in Colombia',
+    'proc.t1':'Initial consultation',  'proc.d1':'We evaluate the product, origin, estimated volume, and most suitable modality. No commitment at this stage.',
+    'proc.t2':'Proposal & contract',   'proc.d2':'We define fees, scope, and sign the third-party import agreement. The contract clearly outlines sanitary responsibilities.',
+    'proc.t3':'Regulatory management', 'proc.d3':'We process approvals and declarations. We coordinate with our allied customs agency. Client kept informed at every step.',
+    'proc.t4':'Delivery & close',      'proc.d4':'The product reaches the client with all documentation in order. We settle the fee and archive the complete operation.',
+
+    'why.eyebrow': 'Why MedVisa',
+    'why.title':   'Real experience,<br/>not textbook consulting',
+    'why.sub':     'We are active importers of medical devices. The process we offer is the same one we apply internally.',
+    'why.t1':'Active & valid CCAA',          'why.d1':'Storage & Conditioning Certificate issued by INVIMA. We do not subcontract the license — it is ours.',
+    'why.t2':'Real operation',               'why.d2':'We regularly import our own products. We know the process from the inside, not from a textbook.',
+    'why.t3':'Established logistics network','why.d3':'Customs agencies, qualified technical director, and certified healthcare carriers already in operation.',
+    'why.t4':'Direct attention',             'why.d4':'We are not a high-volume operator. That means a dedicated contact and agile response for every operation.',
+    'why.t5':'Clear contracts',              'why.d5':'Responsibilities, fees, and scope defined for every operation. No fine print.',
+    'why.t6':'Regional vision',              'why.d6':'The model is designed to scale to Peru, Ecuador, and Mexico. Being a client today means preparing for that network.',
+
+    'contact.eyebrow': 'Contact',
+    'contact.title':   'Have a product to import?',
+    'contact.sub':     'Tell us about your product, origin, and estimated volume. We respond in less than 48 hours with a preliminary proposal.',
+    'contact.d1': 'Medical devices and healthcare supplies',
+    'contact.d2': 'Foreign manufacturers without local representation',
+    'contact.d3': 'Colombian distributors without their own CCAA',
+    'contact.d4': 'Colombia · With a view to regional expansion',
+    'contact.form.title':  'Information request',
+    'contact.l.nombre':    'Full name *',
+    'contact.l.empresa':   'Company',
+    'contact.l.email':     'Email address *',
+    'contact.l.tel':       'WhatsApp / Phone',
+    'contact.l.mod':       'Modality of interest',
+    'contact.l.msg':       'Tell us about your product *',
+    'contact.p.nombre':    'John Smith',
+    'contact.p.empresa':   'MedTech Inc.',
+    'contact.p.email':     'email@company.com',
+    'contact.p.tel':       '+1 000 000 0000',
+    'contact.opt0':        'Select an option',
+    'contact.opt1':        'Modality A — MedVisa as licensed importer',
+    'contact.opt2':        'Modality B — Support for own certification',
+    'contact.opt3':        'Not sure yet, I need guidance',
+    'contact.p.msg':       'Product type, country of origin, estimated volume, specific needs...',
+    'contact.submit':      'Send request →',
+    'contact.note':        'We respond in <48 business hours',
+    'contact.ok':          '✅  Request sent! Check your inbox — we\'ll be in touch soon.',
+    'contact.err':         '⚠️  There was an error sending. Please try again.',
+
+    'footer.copy': '© 2025 MedVisa · Licensed importer on behalf of third parties · Colombia',
+    'footer.l1':'Services','footer.l2':'Process','footer.l3':'Contact',
+    'title': 'MedVisa — Access to the Colombian healthcare market',
+  }
+};
+
+let currentLang = 'es';
+
+function toggleLang() {
+  const newLang = currentLang === 'es' ? 'en' : 'es';
+
+  // Fade out
+  document.querySelectorAll('.lang-fade').forEach(el => el.classList.add('fading'));
+
+  setTimeout(() => {
+    currentLang = newLang;
+    applyTranslations(newLang);
+
+    // Update button
+    const flag  = document.getElementById('lang-flag');
+    const label = document.getElementById('lang-label');
+    if (newLang === 'en') { flag.textContent = '🇨🇴'; label.textContent = 'ES'; }
+    else                  { flag.textContent = '🇺🇸'; label.textContent = 'EN'; }
+
+    // Update html lang attr and page title
+    document.documentElement.lang = newLang;
+    document.title = TRANSLATIONS[newLang]['title'];
+
+    // Fade back in
+    document.querySelectorAll('.lang-fade').forEach(el => el.classList.remove('fading'));
+  }, 280);
+}
+
+function applyTranslations(lang) {
+  const T = TRANSLATIONS[lang];
+
+  // data-i18n → textContent
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (T[key] !== undefined) el.textContent = T[key];
+  });
+
+  // data-i18n-html → innerHTML (for elements with inner HTML like spans)
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    if (T[key] !== undefined) el.innerHTML = T[key];
+  });
+
+  // data-i18n-ph → placeholder
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    if (T[key] !== undefined) el.placeholder = T[key];
+  });
+
+  // Select options
+  const sel = document.getElementById('f-mod');
+  if (sel) {
+    sel.options[0].text = T['contact.opt0'];
+    sel.options[1].text = T['contact.opt1'];
+    sel.options[2].text = T['contact.opt2'];
+    sel.options[3].text = T['contact.opt3'];
+  }
+}
+
+/* ─── TUS CREDENCIALES ─────────────────────────────────────
+   Reemplaza estos valores después de seguir la guía de setup
+──────────────────────────────────────────────────────────── */
+const CONFIG = {
+  EMAILJS_PUBLIC_KEY:   '1DlvnLO-hjgU-NRpt',                                                                              // ✅ listo
+  EMAILJS_SERVICE_ID:   'service_62o2ujv',
+  EMAILJS_TEMPLATE_ID:  'template_tmqits9',
+  SHEETS_WEBHOOK_URL:   'https://script.google.com/macros/s/AKfycbwTKaOY-j196FujF1Qkq5S_GyGjYDgnwh1KqhM-dxV7oDRwlb63B4eZmH3pWWegJNo/exec', // ✅ listo
+};
+
+/* ─── INICIALIZAR EMAILJS ──────────────────────────────── */
+emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY);
+
+/* ─── CURSOR ───────────────────────────────────────────── */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx+'px'; cur.style.top = my+'px';
+});
+(function anim(){
+  rx += (mx-rx)*.1; ry += (my-ry)*.1;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(anim);
+})();
+document.querySelectorAll('a,button,.srv-card,.why-cell,.ps,.problema-row').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.width='20px'; cur.style.height='20px'; ring.style.width='54px'; ring.style.height='54px'; });
+  el.addEventListener('mouseleave', () => { cur.style.width='10px'; cur.style.height='10px'; ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+/* ─── NAV SCROLL ───────────────────────────────────────── */
+window.addEventListener('scroll', () =>
+  document.getElementById('nav').classList.toggle('filled', scrollY > 40)
+);
+
+/* ─── REVEAL ON SCROLL ─────────────────────────────────── */
+const obs = new IntersectionObserver(entries =>
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('up'); obs.unobserve(e.target); } }),
+  { threshold: .1 }
+);
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ─── FORMULARIO FUNCIONAL ─────────────────────────────── */
+async function enviar() {
+  // 1. Recoger valores
+  const nombre  = document.getElementById('f-nombre').value.trim();
+  const empresa = document.getElementById('f-empresa').value.trim();
+  const email   = document.getElementById('f-email').value.trim();
+  const tel     = document.getElementById('f-tel').value.trim();
+  const mod     = document.getElementById('f-mod').value;
+  const msg     = document.getElementById('f-msg').value.trim();
+
+  // 2. Validación básica
+  if (!nombre || !email || !msg) {
+    alert('Por favor completa los campos obligatorios: nombre, correo y mensaje.');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alert('Por favor ingresa un correo electrónico válido.');
+    return;
+  }
+
+  // 3. Estado de carga
+  const btn = document.getElementById('submit-btn');
+  btn.classList.add('loading');
+  btn.textContent = 'Enviando...';
+  document.getElementById('form-ok').style.display = 'none';
+  document.getElementById('form-err').style.display = 'none';
+
+  const datos = { nombre, empresa, email, tel, modalidad: mod || 'No especificada', mensaje: msg,
+                  fecha: new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }) };
+
+  try {
+    // 4a. Enviar EMAIL via EmailJS (paralelo)
+    const emailPromise = emailjs.send(
+      CONFIG.EMAILJS_SERVICE_ID,
+      CONFIG.EMAILJS_TEMPLATE_ID,
+      {
+        from_name:  datos.nombre,
+        company:    datos.empresa,
+        reply_to:   datos.email,
+        phone:      datos.tel,
+        modalidad:  datos.modalidad,
+        message:    datos.mensaje,
+        sent_at:    datos.fecha,
+      }
+    );
+
+    // 4b. Enviar a GOOGLE SHEETS via Apps Script (paralelo)
+    const sheetsPromise = fetch(CONFIG.SHEETS_WEBHOOK_URL, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(datos),
+      mode:    'no-cors', // Apps Script requiere no-cors
+    });
+
+    // 5. Esperar ambos
+    await Promise.all([emailPromise, sheetsPromise]);
+
+    // 6. Éxito
+    document.getElementById('form-ok').style.display = 'flex';
+    ['f-nombre','f-empresa','f-email','f-tel','f-mod','f-msg']
+      .forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+
+  } catch (err) {
+    console.error('Error al enviar formulario:', err);
+    document.getElementById('form-err').style.display = 'flex';
+  } finally {
+    btn.classList.remove('loading');
+    btn.textContent = 'Enviar solicitud →';
+  }
+}
+
+</script>
+
+</body>
+</html>
